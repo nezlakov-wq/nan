@@ -1,0 +1,22 @@
+name: Export reference image for inspection
+on:
+  push:
+    paths:
+      - ".github/workflows/read-reference-image.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Encode reference image
+        run: |
+          test -f IMG_2540.png
+          base64 -w 0 IMG_2540.png > IMG_2540.base64.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-image-base64
+          path: IMG_2540.base64.txt
+          retention-days: 1
