@@ -5,7 +5,7 @@ on:
       - ".github/workflows/read-reference-image.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   export:
     runs-on: ubuntu-latest
@@ -15,8 +15,10 @@ jobs:
         run: |
           test -f IMG_2540.png
           base64 -w 0 IMG_2540.png > IMG_2540.base64.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: reference-image-base64
-          path: IMG_2540.base64.txt
-          retention-days: 1
+      - name: Publish temporary text copy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add IMG_2540.base64.txt
+          git commit -m "Temporary image text export" || exit 0
+          git push
